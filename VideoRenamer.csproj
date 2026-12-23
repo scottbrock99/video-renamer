@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>false</PublishSingleFile>
+    <AssemblyName>VideoRenamer</AssemblyName>
+    <RootNamespace>VideoRenamer</RootNamespace>
+    <Product>Video Renamer</Product>
+    <AssemblyTitle>Video Renamer</AssemblyTitle>
+    <ApplicationIcon>assets\AppIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Single source of truth for the version: the installer build reads it from here. -->
+    <Version>1.4.0</Version>
+    <!-- No debug files or build-machine folder names in what gets published. -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- ffmpeg/ffprobe are not NuGet packages: build-installer.ps1 downloads them into .\ffmpeg and copies them into publish\ffmpeg. -->
+    <Compile Remove="ffmpeg\**;publish\**;installer\**" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="assets\AppIcon.ico" />
+    <Resource Include="assets\AppIcon.png" />
+  </ItemGroup>
+</Project>

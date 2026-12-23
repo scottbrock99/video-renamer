@@ -1,0 +1,334 @@
+<Window x:Class="VideoRenamer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="clr-namespace:VideoRenamer.Core"
+        Title="Video Renamer"
+        Icon="pack://application:,,,/assets/AppIcon.ico"
+        Width="1240" Height="800" MinWidth="1000" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True" Style="{StaticResource DaisyWindow}">
+    <Window.Resources>
+        <Style x:Key="TrackIcon" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Text" Value="&#xE8A5;" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Stream.Kind}" Value="{x:Static core:StreamKind.Video}"><Setter Property="Text" Value="&#xE714;" /></DataTrigger>
+                <DataTrigger Binding="{Binding Stream.Kind}" Value="{x:Static core:StreamKind.Audio}"><Setter Property="Text" Value="&#xE8D6;" /></DataTrigger>
+                <DataTrigger Binding="{Binding Stream.Kind}" Value="{x:Static core:StreamKind.Subtitle}"><Setter Property="Text" Value="&#xE7F0;" /></DataTrigger>
+                <DataTrigger Binding="{Binding Stream.Kind}" Value="{x:Static core:StreamKind.Cover}"><Setter Property="Text" Value="&#xE8B9;" /></DataTrigger>
+                <DataTrigger Binding="{Binding Stream.Kind}" Value="{x:Static core:StreamKind.Attachment}"><Setter Property="Text" Value="&#xE723;" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Style="{StaticResource Card}" Margin="14,4,14,12" Padding="14,10,10,10">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Image Source="pack://application:,,,/assets/AppIcon.png" Width="44" Height="44" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock Text="Video Renamer" FontFamily="{StaticResource TitleFont}" FontSize="20" FontWeight="Bold" />
+                <TextBlock x:Name="SubtitleText" Style="{StaticResource Secondary}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                           Text="Renames MP4 and MKV files with official TMDb titles and adds poster art. MKV is converted to MP4 without re-encoding; MP4 is only renamed" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="AddFolderButton" Margin="0,0,8,0" ToolTip="Add a folder (Ctrl+O). Subfolders are included.">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8B7;" Margin="0,0,8,0" />
+                        <TextBlock Text="Add folder" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="AddFilesButton" Margin="0,0,8,0" ToolTip="Add MP4 or MKV files (Ctrl+Shift+O)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8E5;" Margin="0,0,8,0" />
+                        <TextBlock Text="Add files" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="UpdateButton" Margin="0,0,8,0" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE896;" Foreground="{DynamicResource Accent}" Margin="0,0,8,0" />
+                        <TextBlock Text="Update available" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="UndoButton" Margin="0,0,8,0" Visibility="Collapsed" ToolTip="Undo the last batch">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE7A7;" Margin="0,0,8,0" />
+                        <TextBlock Text="Undo last batch" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="SettingsButton" Style="{StaticResource BtnGhost}" Width="40" Padding="0" AutomationProperties.Name="Settings" ToolTip="Settings (Ctrl+,)">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE713;" />
+                </Button>
+                <Button x:Name="MoreButton" Style="{StaticResource BtnGhost}" Width="40" Padding="0" AutomationProperties.Name="More" ToolTip="More">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE712;" />
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="MoreMenu">
+                            <MenuItem x:Name="MenuLogs" Header="Log folder" />
+                            <MenuItem Header="Theme">
+                                <MenuItem x:Name="MenuThemeSystem" Header="Use Windows setting" IsCheckable="True" Tag="System" />
+                                <MenuItem x:Name="MenuThemeLight" Header="Light" IsCheckable="True" Tag="Light" />
+                                <MenuItem x:Name="MenuThemeDark" Header="Dark" IsCheckable="True" Tag="Dark" />
+                            </MenuItem>
+                            <MenuItem x:Name="MenuShortcuts" Header="Keyboard shortcuts" />
+                            <Separator />
+                            <MenuItem x:Name="MenuUpdates" Header="Check for updates" />
+                            <MenuItem x:Name="MenuAbout" Header="About Video Renamer" />
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+            </StackPanel>
+        </Grid>
+        </Border>
+
+        <!-- Banner (alert alert-soft) -->
+        <Border x:Name="Banner" Grid.Row="1" Margin="14,0,14,12" CornerRadius="{StaticResource RadiusBox}" BorderThickness="1" Visibility="Collapsed">
+            <Border x:Name="BannerTint" CornerRadius="11" Padding="16,8,10,8" MinHeight="48">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="BannerIcon" Style="{StaticResource Icon}" Margin="0,0,10,0" />
+                    <TextBlock x:Name="BannerText" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button x:Name="BannerAction" Grid.Column="2" Style="{StaticResource BtnSm}" Margin="12,0,0,0" Visibility="Collapsed" />
+                    <Button x:Name="BannerClose" Grid.Column="3" Style="{StaticResource BtnGhostSm}" Width="32" Padding="0" Margin="6,0,0,0" ToolTip="Dismiss" AutomationProperties.Name="Dismiss">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="11" />
+                    </Button>
+                </Grid>
+            </Border>
+        </Border>
+
+        <!-- Body -->
+        <Grid Grid.Row="2" Margin="14,0,14,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="310" />
+            </Grid.ColumnDefinitions>
+
+            <!-- File list -->
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <DockPanel x:Name="ListPanel">
+                        <Grid DockPanel.Dock="Top" Margin="20,12,12,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox x:Name="SelectAll" ToolTip="Include all / none" IsThreeState="False" VerticalAlignment="Center" Margin="0,0,14,0" />
+                            <TextBlock x:Name="SummaryText" Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                <Button x:Name="RefreshButton" Style="{StaticResource BtnGhostSm}" Margin="0,0,4,0" ToolTip="Look up all files on TMDb again">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE72C;" FontSize="13" Margin="0,0,6,0" />
+                                        <TextBlock Text="Refresh matches" FontSize="12" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="ClearButton" Style="{StaticResource BtnGhostSm}" ToolTip="Remove everything from the list (files are not touched)">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE894;" FontSize="13" Margin="0,0,6,0" />
+                                        <TextBlock Text="Clear list" FontSize="12" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                        <ListBox x:Name="FileList" Margin="8,0,4,8"
+                                 HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel">
+                            <ListBox.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem x:Name="CtxChangeMatch" Header="Change match…" />
+                                    <MenuItem x:Name="CtxOpenFolder" Header="Open containing folder" />
+                                    <Separator />
+                                    <MenuItem x:Name="CtxRemove" Header="Remove from list" InputGestureText="Del" />
+                                </ContextMenu>
+                            </ListBox.ContextMenu>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type core:VideoItem}">
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox IsChecked="{Binding IsIncluded, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,14,0"
+                                                  Click="Include_Click" ToolTip="Include in the conversion" />
+                                        <Border Grid.Column="1" Width="40" Height="60" Margin="0,0,14,0"
+                                                Background="{DynamicResource Base300}">
+                                            <Border.Clip><RectangleGeometry Rect="0,0,40,60" RadiusX="6" RadiusY="6" /></Border.Clip>
+                                            <Grid>
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE8B2;" FontSize="14" Foreground="{DynamicResource BaseContentMuted}" />
+                                                <Image Source="{Binding PosterFile, Converter={StaticResource Poster}, ConverterParameter=96}" Stretch="UniformToFill" />
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding NewName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding DestPath}" />
+                                            <TextBlock Style="{StaticResource Secondary}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Source}">
+                                                <Run Text="{Binding TypeText, Mode=OneWay}" /><Run Text="  ·  from " /><Run Text="{Binding OriginalName, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <ProgressBar Height="6" Margin="0,6,0,0" Maximum="100" Value="{Binding Progress}"
+                                                         Visibility="{Binding IsWorking, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
+                                        <Border Grid.Column="3" Style="{StaticResource Badge}" Margin="12,0,4,0" MaxWidth="240" VerticalAlignment="Center">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="{Binding Status}" ToolTip="{Binding Status}" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+
+                    <!-- Empty state -->
+                    <Grid x:Name="EmptyState">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
+                            <Image Source="pack://application:,,,/assets/AppIcon.png" Width="112" Height="112" Margin="0,0,0,20" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <TextBlock Text="Add videos to rename" FontFamily="{StaticResource TitleFont}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" />
+                            <TextBlock Style="{StaticResource Secondary}" FontSize="14" LineHeight="21" TextAlignment="Center" Margin="0,8,0,20"
+                                       Text="Drop a folder or MP4/MKV files here. Each video is matched on TMDb, given an official name and poster. MKV files are converted to MP4 without re-encoding; MP4 files are only renamed." />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button x:Name="EmptyAddFolder" Margin="0,0,8,0" Style="{StaticResource BtnPrimary}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8B7;" Margin="0,0,8,0" />
+                                        <TextBlock Text="Add folder" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="EmptyAddFiles">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8E5;" Margin="0,0,8,0" />
+                                        <TextBlock Text="Add files" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <StackPanel x:Name="RecentPanel" Margin="0,26,0,0">
+                                <TextBlock Text="Recent" Style="{StaticResource Caption}" HorizontalAlignment="Center" />
+                                <ItemsControl x:Name="RecentList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Tag="{Binding}" Click="Recent_Click" Style="{StaticResource BtnGhostSm}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                    FontWeight="Normal" Margin="0,0,0,2" ToolTip="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8B7;" FontSize="13" Margin="0,0,8,0" />
+                                                    <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" MaxWidth="360" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border x:Name="DropOverlay" Visibility="Collapsed" Margin="8" CornerRadius="8" BorderThickness="2" IsHitTestVisible="False"
+                            BorderBrush="{DynamicResource Accent}" Background="{DynamicResource Drop}">
+                        <TextBlock Text="Drop to add" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Details -->
+            <Border Grid.Column="1" Margin="12,0,0,0" Style="{StaticResource Card}" Padding="14,14,4,4">
+                <Grid>
+                    <TextBlock x:Name="NoSelection" Style="{StaticResource Secondary}" TextAlignment="Center" VerticalAlignment="Center"
+                               Text="Select a file to see its match, poster and tracks." />
+                    <ScrollViewer x:Name="Details" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+                        <StackPanel Margin="4,0,12,12">
+                            <Border HorizontalAlignment="Center" Background="{DynamicResource Base300}" Width="180" Height="270">
+                                <Border.Clip><RectangleGeometry Rect="0,0,180,270" RadiusX="12" RadiusY="12" /></Border.Clip>
+                                <Grid>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8B2;" FontSize="32" Foreground="{DynamicResource BaseContentMuted}" />
+                                    <Image Source="{Binding PosterFile, Converter={StaticResource Poster}, ConverterParameter=400}" Stretch="UniformToFill" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="{Binding MatchText}" FontFamily="{StaticResource TitleFont}" FontWeight="Bold" FontSize="18" Margin="0,16,0,0" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding EpisodeTitle}" Style="{StaticResource Secondary}" Visibility="{Binding EpisodeTitle, Converter={StaticResource NullToCollapsed}}" />
+                            <TextBlock Text="{Binding Chosen.Overview}" Style="{StaticResource Secondary}" Margin="0,6,0,0" MaxHeight="64" TextTrimming="WordEllipsis" />
+                            <Button x:Name="ChangeMatchButton" Style="{StaticResource BtnSm}" HorizontalAlignment="Left" Margin="0,12,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="13" Margin="0,0,6,0" />
+                                    <TextBlock Text="Change match…" />
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock Text="New name" Style="{StaticResource Caption}" Margin="0,18,0,6" />
+                            <TextBox x:Name="NameBox" TextWrapping="Wrap" ToolTip="Press Enter to apply. The .mp4 extension is added for you." />
+                            <Grid Margin="0,6,0,0">
+                                <TextBlock x:Name="NameHint" Style="{StaticResource Secondary}" VerticalAlignment="Center" Text="Press Enter to apply" />
+                                <Button x:Name="ResetNameButton" Style="{StaticResource BtnGhostSm}" HorizontalAlignment="Right" Content="Use pattern" Visibility="Collapsed"
+                                        ToolTip="Go back to the name from your naming pattern" />
+                            </Grid>
+                            <TextBlock Text="Saved to" Style="{StaticResource Caption}" />
+                            <TextBlock Text="{Binding DestFolder}" Style="{StaticResource Secondary}" />
+
+                            <TextBlock Text="Tracks" Style="{StaticResource Caption}" Margin="0,18,0,6" />
+                            <ItemsControl ItemsSource="{Binding Plan.Tracks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type core:TrackPlan}">
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="24" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource TrackIcon}" VerticalAlignment="Top" Margin="0,1,0,0" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Description}" FontSize="12" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Outcome}" FontSize="11" TextWrapping="Wrap">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource BaseContentMuted}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Warning}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding ProbeError}" Style="{StaticResource Secondary}" Foreground="{DynamicResource Error}"
+                                       Visibility="{Binding ProbeError, Converter={StaticResource NullToCollapsed}}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Bottom bar -->
+        <Grid Grid.Row="3" Margin="18,14,14,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock x:Name="ProgressText" FontSize="12" Foreground="{DynamicResource BaseContentMuted}" TextTrimming="CharacterEllipsis" />
+                <ProgressBar x:Name="OverallProgress" Margin="0,6,0,0" Maximum="100" Visibility="Hidden" />
+            </StackPanel>
+            <Button x:Name="CancelButton" Grid.Column="1" Margin="0,0,8,0" Content="Cancel" Visibility="Collapsed" ToolTip="Stop after cleaning up the file in progress (Esc)" />
+            <Button x:Name="ConvertButton" Grid.Column="2" Padding="22,0" Style="{StaticResource BtnPrimary}" IsEnabled="False" ToolTip="Rename, add posters, and convert MKV files (Ctrl+Enter)">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" Margin="0,0,8,0" />
+                    <TextBlock x:Name="ConvertText" Text="Convert" FontWeight="SemiBold" />
+                </StackPanel>
+            </Button>
+        </Grid>
+    </Grid>
+</Window>

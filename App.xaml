@@ -1,0 +1,17 @@
+<Application x:Class="VideoRenamer.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:VideoRenamer"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="Theme/Daisy.xaml" />
+        </ResourceDictionary.MergedDictionaries>
+        <local:PosterConverter x:Key="Poster" />
+        <local:NullToCollapsed x:Key="NullToCollapsed" />
+        <local:ThumbUrlConverter x:Key="ThumbUrl" />
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

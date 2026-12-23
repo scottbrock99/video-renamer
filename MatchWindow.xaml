@@ -1,0 +1,69 @@
+<Window x:Class="VideoRenamer.MatchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="clr-namespace:VideoRenamer.Core"
+        Title="Change match" Width="640" Height="640" MinWidth="520" MinHeight="420"
+        Style="{StaticResource DaisyWindow}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock x:Name="FileText" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource BaseContentMuted}" />
+        </StackPanel>
+        <Grid Grid.Row="1" Margin="0,10,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="QueryBox" ToolTip="Title to search for" />
+            <TextBox x:Name="YearBox" Grid.Column="1" Width="80" Margin="8,0,0,0" ToolTip="Year (optional)" />
+            <ComboBox x:Name="KindBox" Grid.Column="2" Width="100" Margin="8,0,0,0">
+                <ComboBoxItem Content="TV" />
+                <ComboBoxItem Content="Movie" />
+            </ComboBox>
+            <Button x:Name="SearchButton" Grid.Column="3" Content="Search" Margin="8,0,0,0" IsDefault="True" />
+        </Grid>
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="6">
+        <Grid>
+            <ListBox x:Name="Results" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type core:TmdbCandidate}">
+                        <Grid Margin="0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="46" Height="69" Margin="0,0,14,0"
+                                    Background="{DynamicResource Base300}">
+                                <Border.Clip><RectangleGeometry Rect="0,0,46,69" RadiusX="6" RadiusY="6" /></Border.Clip>
+                                <Image Source="{Binding PosterPath, Converter={StaticResource ThumbUrl}}" Stretch="UniformToFill" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Display}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding OriginalName}" FontSize="12" Foreground="{DynamicResource BaseContentMuted}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Overview}" FontSize="12" TextWrapping="Wrap" MaxHeight="34" TextTrimming="WordEllipsis"
+                                           Foreground="{DynamicResource BaseContentMuted}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock x:Name="EmptyText" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="20"
+                       Foreground="{DynamicResource BaseContentMuted}" Visibility="Collapsed" />
+        </Grid>
+        </Border>
+        <Grid Grid.Row="3" Margin="0,14,0,0">
+            <CheckBox x:Name="ApplyAll" VerticalAlignment="Center" Visibility="Collapsed" IsChecked="True" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="UseButton" Content="Use this match" Style="{StaticResource BtnPrimary}" Margin="0,0,8,0" IsEnabled="False" />
+                <Button Content="Cancel" IsCancel="True" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
