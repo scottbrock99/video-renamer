@@ -110,6 +110,10 @@ programs. Source code: [ffmpeg.org](https://ffmpeg.org/download.html) and the bu
 
 TMDb attribution: This product uses the TMDB API but is not endorsed or certified by TMDB.
 
+## License
+The source code is under the [MIT License](LICENSE). FFmpeg, which the installer includes as separate programs, is under the
+GPL v3 (see *Building*).
+
 ## History
 - **1.4.0** (first version on GitHub)
   - New About box with the version, a *Check for updates* button and a link to the project page.
